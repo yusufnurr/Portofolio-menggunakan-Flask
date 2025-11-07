@@ -4,26 +4,75 @@
   <meta charset="UTF-8">
   <title>Kelola Skills</title>
   <style>
-    body { font-family: Arial; background: #f2f2f2; padding: 20px; }
+    body { 
+      font-family: Arial, sans-serif; 
+      background: #f2f2f2; 
+      padding: 20px; 
+    }
     h1 { color: #333; }
-    form { margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; }
-    input { padding: 8px; margin-right: 10px; }
-    button { padding: 8px 12px; background: #007bff; border: none; color: white; border-radius: 4px; cursor: pointer; }
+    a { text-decoration: none; color: #007bff; }
+    a:hover { text-decoration: underline; }
+    form { 
+      margin-bottom: 20px; 
+      background: white; 
+      padding: 15px; 
+      border-radius: 8px; 
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    input { 
+      padding: 8px; 
+      margin-right: 10px; 
+      border: 1px solid #ccc; 
+      border-radius: 4px; 
+    }
+    button { 
+      padding: 8px 12px; 
+      background: #007bff; 
+      border: none; 
+      color: white; 
+      border-radius: 4px; 
+      cursor: pointer; 
+    }
     button:hover { background: #0056b3; }
-    table { border-collapse: collapse; width: 100%; background: white; }
-    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
-    th { background: #007bff; color: white; }
+    table { 
+      border-collapse: collapse; 
+      width: 100%; 
+      background: white; 
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    th, td { 
+      border: 1px solid #ccc; 
+      padding: 10px; 
+      text-align: left; 
+    }
+    th { 
+      background: #007bff; 
+      color: white; 
+    }
+    .btn-warning {
+      background: #ffc107;
+      color: black;
+    }
+    .btn-warning:hover {
+      background: #e0a800;
+    }
+    .btn-danger {
+      background: #dc3545;
+    }
+    .btn-danger:hover {
+      background: #bb2d3b;
+    }
   </style>
 </head>
 <body>
   <h1>Kelola Skills</h1>
-  <a href="/admin">⬅ Kembali</a>
+  <a href="/admin">⬅ Kembali ke Dashboard</a>
 
   <form action="/skills/add" method="post">
     <input type="text" name="name" placeholder="Nama Skill" required>
     <input type="text" name="level" placeholder="Level" required>
     <input type="text" name="icon" placeholder="Icon (opsional)">
-    <button type="submit">Tambah</button>
+    <button type="submit">Tambah Skill</button>
   </form>
 
   <table>
@@ -34,6 +83,7 @@
       <th>Icon</th>
       <th>Aksi</th>
     </tr>
+
     {% for s in skills %}
     <tr>
       <td>{{ s.id }}</td>
@@ -41,13 +91,19 @@
       <td>{{ s.level }}</td>
       <td>{{ s.icon }}</td>
       <td>
-        <form action="/skills/delete/{{ s.id }}" method="post" onsubmit="return confirm('Hapus skill ini?')">
-          <button type="submit">Hapus</button>
+        <!-- Tombol Edit -->
+        <a href="{{ url_for('edit_skill', id=s.id) }}" class="btn-warning" style="padding:8px 12px; border-radius:4px; text-decoration:none;">Edit</a>
+
+        <!-- Tombol Hapus -->
+        <form action="{{ url_for('delete_skill', id=s.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus skill ini?')">
+          <button type="submit" class="btn-danger">Hapus</button>
         </form>
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="5">Belum ada data skill.</td></tr>
+    <tr>
+      <td colspan="5" style="text-align:center;">Belum ada data skill.</td>
+    </tr>
     {% endfor %}
   </table>
 </body>

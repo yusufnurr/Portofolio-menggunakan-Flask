@@ -37,38 +37,39 @@ def login():
 
         if user:
             session['loggedin'] = True
-            session['user_id'] = user['id']  
+            session['user_id'] = user['id']
             session['username'] = user['username']
             return redirect(url_for('admin'))
         else:
-            flash('Username atau password salah!')
+            flash('Username atau password salah!', 'danger')
             return redirect(url_for('login'))
     return render_template('login.html')
 
 @app.route('/logout')
 def logout():
     session.clear()
-    flash('Anda telah logout.')
+    flash('Anda telah logout.', 'info')
     return redirect(url_for('login'))
+
 
 # === HALAMAN ADMIN ===
 @app.route('/admin')
 def admin():
-    if 'user_id' not in session: 
-        return redirect(url_for('login'))
+    if 'loggedin' in session:
+        cur = mysql.connection.cursor()
+        cur.execute("SELECT * FROM users WHERE id=%s", (session['user_id'],))
+        user = cur.fetchone()
 
-    cur = mysql.connection.cursor()
-    cur.execute("SELECT * FROM users WHERE id=%s", (session['user_id'],))
-    user = cur.fetchone()
+        cur.execute("SELECT * FROM skills")
+        skills = cur.fetchall()
 
-    cur.execute("SELECT * FROM skills ORDER BY id DESC")
-    skills = cur.fetchall()
+        cur.execute("SELECT * FROM projects")
+        projects = cur.fetchall()
+        cur.close()
 
-    cur.execute("SELECT * FROM projects ORDER BY id DESC")
-    projects = cur.fetchall()
-    cur.close()
+        return render_template('admin.html', user=user, skills=skills, projects=projects)
+    return redirect(url_for('login'))
 
-    return render_template('admin.html', user=user, skills=skills, projects=projects)
 
 # === UPDATE PROFIL (NAMA, BIO, FOTO) ===
 @app.route('/admin/update', methods=['POST'])
@@ -89,6 +90,7 @@ def update_user():
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         photo.save(filepath)
 
+        # Hapus foto lama jika ada
         if old_user and old_user['photo']:
             old_path = os.path.join(app.config['UPLOAD_FOLDER'], old_user['photo'])
             if os.path.exists(old_path):
@@ -106,6 +108,7 @@ def update_user():
     cur.close()
     flash('Profil berhasil diperbarui!', 'success')
     return redirect(url_for('admin'))
+
 
 # === CRUD SKILLS ===
 @app.route('/skills')
@@ -162,12 +165,16 @@ def edit_skill(id):
         mysql.connection.commit()
         cur.close()
         flash('Skill berhasil diperbarui!', 'success')
-        return redirect(url_for('admin'))
+        return redirect(url_for('skills'))
 
     cur.execute("SELECT * FROM skills WHERE id=%s", (id,))
     skill = cur.fetchone()
     cur.close()
     return render_template('edit_skill.html', skill=skill)
+
+
+
+
 
 # === CRUD PROJECTS ===
 @app.route('/projects')
@@ -181,6 +188,7 @@ def projects():
     cur.close()
     return render_template('projects.html', projects=projects)
 
+
 @app.route('/projects/add', methods=['POST'])
 def add_project():
     if 'user_id' not in session:
@@ -192,11 +200,15 @@ def add_project():
     link = request.form['link']
 
     cur = mysql.connection.cursor()
-    cur.execute("INSERT INTO projects (title, description, image, link) VALUES (%s, %s, %s, %s)",
-                (title, description, image, link))
+    cur.execute("""
+        INSERT INTO projects (title, description, image, link)
+        VALUES (%s, %s, %s, %s)
+    """, (title, description, image, link))
     mysql.connection.commit()
     cur.close()
+    flash('Project berhasil ditambahkan!', 'success')
     return redirect(url_for('projects'))
+
 
 @app.route('/projects/delete/<int:id>', methods=['POST'])
 def delete_project(id):
@@ -207,7 +219,9 @@ def delete_project(id):
     cur.execute("DELETE FROM projects WHERE id=%s", (id,))
     mysql.connection.commit()
     cur.close()
+    flash('Project berhasil dihapus!', 'warning')
     return redirect(url_for('projects'))
+
 
 @app.route('/projects/edit/<int:id>', methods=['GET', 'POST'])
 def edit_project(id):
@@ -215,6 +229,7 @@ def edit_project(id):
         return redirect(url_for('login'))
 
     cur = mysql.connection.cursor()
+
     if request.method == 'POST':
         title = request.form['title']
         description = request.form['description']
@@ -227,12 +242,13 @@ def edit_project(id):
         mysql.connection.commit()
         cur.close()
         flash('Project berhasil diperbarui!', 'success')
-        return redirect(url_for('admin'))
+        return redirect(url_for('projects'))
 
     cur.execute("SELECT * FROM projects WHERE id=%s", (id,))
     project = cur.fetchone()
     cur.close()
     return render_template('edit_project.html', project=project)
+
 
 # === HALAMAN UTAMA (PUBLIK) ===
 @app.route('/')
@@ -249,6 +265,7 @@ def index():
     cur.close()
 
     return render_template('index.html', user=user, skills=skills, projects=projects)
+
 
 # === MAIN ===
 if __name__ == '__main__':
