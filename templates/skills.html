@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kelola Skills</title>
+  <style>
+    body { font-family: Arial; background: #f2f2f2; padding: 20px; }
+    h1 { color: #333; }
+    form { margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; }
+    input { padding: 8px; margin-right: 10px; }
+    button { padding: 8px 12px; background: #007bff; border: none; color: white; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background: #007bff; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Kelola Skills</h1>
+  <a href="/admin">⬅ Kembali</a>
+
+  <form action="/skills/add" method="post">
+    <input type="text" name="name" placeholder="Nama Skill" required>
+    <input type="text" name="level" placeholder="Level" required>
+    <input type="text" name="icon" placeholder="Icon (opsional)">
+    <button type="submit">Tambah</button>
+  </form>
+
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Nama</th>
+      <th>Level</th>
+      <th>Icon</th>
+      <th>Aksi</th>
+    </tr>
+    {% for s in skills %}
+    <tr>
+      <td>{{ s.id }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ s.level }}</td>
+      <td>{{ s.icon }}</td>
+      <td>
+        <form action="/skills/delete/{{ s.id }}" method="post" onsubmit="return confirm('Hapus skill ini?')">
+          <button type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Belum ada data skill.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

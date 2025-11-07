@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>YUSUF NUR KHOIRI {{ username }}</title>
+  <style>
+
+    body { font-family: Arial; margin: 0; background: #f8f9fa; }
+    header { background: #0465cc; color: white; text-align: center; padding: 40px 0; }
+    section { padding: 20px; }
+    h2 { color: #007bff; }
+    .skills, .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    img { max-width: 100%; border-radius: 6px; }
+  </style>
+</head>
+<body>
+<body>
+
+</body>
+</html>
+  <header>
+    <img src="{{ url_for('static', filename='uploads/' + user.photo) }}" alt="Foto Profil" width="120">
+    <title>{{ user.username }}</title>
+    <h1>{{ user.username }}</h1>
+
+
+
+    <h1>{{ username }}</h1>
+    <p>{{ user.bio }}</p>
+  </header>
+
+  <section>
+  <h2>Skills</h2>
+  <div class="skills">
+    {% for s in skills %}
+    <div class="card" style="text-align:center;">
+      <!-- tampilkan icon skill -->
+      <img src="{{ url_for('static', filename='uploads/' + s.icon) }}" 
+           alt="{{ s.name }}" width="80" style="margin-bottom:10px; border-radius:10px;">
+      
+      <!-- nama dan level skill -->
+      <h3>{{ s.name }}</h3>
+      <p>Level: {{ s.level }}</p>
+    </div>
+    {% else %}
+    <p>Belum ada data skill.</p>
+    {% endfor %}
+  </div>
+</section>
+
+
+  <section>
+    <h2>Projects</h2>
+    <div class="projects">
+      {% for p in projects %}
+      <div class="card">
+        <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="{{ p.title }}">
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.description }}</p>
+        <a href="{{ p.link }}" target="_blank">Lihat Project</a>
+      </div>
+      {% else %}
+      <p>Belum ada project.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+</body>
+</html>

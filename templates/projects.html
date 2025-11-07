@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kelola Projects</title>
+  <style>
+    body { font-family: Arial; background: #f2f2f2; padding: 20px; }
+    h1 { color: #333; }
+    form { margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; }
+    input { padding: 8px; margin-right: 10px; width: 200px; }
+    button { padding: 8px 12px; background: #007bff; border: none; color: white; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background: #007bff; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Kelola Projects</h1>
+  <a href="/admin">⬅ Kembali</a>
+
+  <form action="/projects/add" method="post">
+    <input type="text" name="title" placeholder="Judul Project" required>
+    <input type="text" name="description" placeholder="Deskripsi" required>
+    <input type="text" name="image" placeholder="Nama file gambar">
+    <input type="text" name="link" placeholder="Link project">
+    <button type="submit">Tambah</button>
+  </form>
+
+  <table>
+    <tr>
+      <th>ID</th>
+      <th>Judul</th>
+      <th>Deskripsi</th>
+      <th>Gambar</th>
+      <th>Link</th>
+      <th>Aksi</th>
+    </tr>
+    {% for p in projects %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>{{ p.title }}</td>
+      <td>{{ p.description }}</td>
+      <td>{{ p.image }}</td>
+      <td><a href="{{ p.link }}" target="_blank">Buka</a></td>
+      <td>
+        <form action="/projects/delete/{{ p.id }}" method="post" onsubmit="return confirm('Hapus project ini?')">
+          <button type="submit">Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">Belum ada data project.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

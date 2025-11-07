@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark bg-primary p-3">
+  <div class="container-fluid">
+    <span class="navbar-brand">Admin Panel</span>
+    <a href="{{ url_for('logout') }}" class="btn btn-light">Logout</a>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+    <!-- USER INFO -->
+    <h3>Selamat Datang, {{ user['username'] }}</h3>
+
+    <form action="{{ url_for('update_user') }}" method="POST" enctype="multipart/form-data" class="row g-3 mt-3">
+        <!-- Input Nama -->
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Nama Lengkap</label>
+            <input type="text" name="name" class="form-control" value="{{ user['username'] }}" required>
+        </div>
+
+        <!-- Input Bio -->
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Bio</label>
+            <input type="text" name="bio" class="form-control" value="{{ user['bio'] }}">
+        </div>
+
+        <!-- Upload Foto -->
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Foto Profil</label>
+            <input type="file" name="photo" class="form-control">
+        </div>
+
+        <!-- Preview Foto -->
+        <div class="col-md-6 text-center">
+            {% if user['photo'] %}
+                <img src="{{ url_for('static', filename='uploads/' + user['photo']) }}" 
+                     alt="Foto Profil" width="120" 
+                     class="rounded-circle border mt-2">
+            {% else %}
+                <p class="text-muted mt-2">Belum ada foto profil</p>
+            {% endif %}
+        </div>
+
+        <!-- Tombol Simpan -->
+        <div class="col-12">
+            <button type="submit" class="btn btn-success w-100">Update Profil</button>
+        </div>
+    </form>
+
+    <hr>
+
+    <!-- SKILLS SECTION -->
+    <h4 class="mt-4">Skills</h4>
+    <table class="table table-bordered align-middle">
+        <thead class="table-primary">
+            <tr>
+                <th>Nama Skill</th>
+                <th>Tingkat</th>
+                <th style="width:180px;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in skills %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.level }}</td>
+                <td>
+                    <!-- Tombol Edit -->
+                    <a href="{{ url_for('edit_skill', id=s.id) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                    <!-- Tombol Hapus -->
+                    <form action="{{ url_for('delete_skill', id=s.id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-danger btn-sm">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-center text-muted">Belum ada skill</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('skills') }}" class="btn btn-primary btn-sm">+ Tambah Skill</a>
+
+    <hr>
+
+    <!-- PROJECT SECTION -->
+    <h4 class="mt-4">Projects</h4>
+    <table class="table table-bordered align-middle">
+        <thead class="table-primary">
+            <tr>
+                <th>Judul</th>
+                <th>Deskripsi</th>
+                <th>Link</th>
+                <th style="width:180px;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in projects %}
+            <tr>
+                <td>{{ p.title }}</td>
+                <td>{{ p.description }}</td>
+                <td>
+                    {% if p.link %}
+                        <a href="{{ p.link }}" target="_blank">Lihat</a>
+                    {% else %}
+                        <span class="text-muted">Tidak ada link</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <!-- Tombol Edit -->
+                    <a href="{{ url_for('edit_project', id=p.id) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                    <!-- Tombol Hapus -->
+                    <form action="{{ url_for('delete_project', id=p.id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-danger btn-sm">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center text-muted">Belum ada project</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('projects') }}" class="btn btn-primary btn-sm">+ Tambah Project</a>
+
+</div>
+
+</body>
+</html>
